@@ -7,6 +7,7 @@ import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.asset.type.model.config.ModelAttachment;
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
+import com.hypixel.hytale.server.core.inventory.InventoryComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 import com.hypixel.hytale.server.core.inventory.container.SimpleItemContainer;
@@ -24,6 +25,7 @@ import com.supremosan.custominventory.api.PlayerItems;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -227,6 +229,7 @@ public final class ToolBelt {
             save(ref, store, state);
             for (ItemStack tool : overflow) PlayerItems.giveBack(ref, tool, store);
         }
+        prepare(ref, store);
         refreshModels(ref, store);
     }
 
@@ -277,23 +280,61 @@ public final class ToolBelt {
         if (equipment != null) equipment.getInventory().setItemStackForSlot(ExtraEquipment.BELT, belt);
     }
 
+    /**
+     * Makes, ahead of time, the model of every tool the wearer carries (hotbar and belt) on every slot of their belt,
+     * so that the belt key can swap one onto the belt without sending a model then. Sent at the next
+     * {@link BeltModels#flush} (refreshModels flushes).
+     */
+    static void prepare(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        UUID uuid = uuid(ref, store);
+        State state = uuid == null ? null : STATES.get(uuid);
+        if (state == null) return;
+        List<ItemStack> tools = new ArrayList<>();
+        InventoryComponent.Hotbar hotbar = store.getComponent(ref, InventoryComponent.Hotbar.getComponentType());
+        if (hotbar != null) {
+            ItemContainer hand = hotbar.getInventory();
+            for (short slot = 0; slot < hand.getCapacity(); slot++) tools.add(hand.getItemStack(slot));
+        }
+        for (short slot = 0; slot < state.container.getCapacity(); slot++) tools.add(state.container.getItemStack(slot));
+        LinkedHashSet<String> models = new LinkedHashSet<>();
+        for (ItemStack tool : tools) {
+            if (ItemStack.isEmpty(tool) || !accepts(tool)) continue;
+            for (String slot : state.slots) {
+                try {
+                    ModelAttachment attachment = BeltModels.attachment(tool, slot, state.layout.get(slot));
+                    if (attachment != null) models.add(attachment.getModel());
+                } catch (RuntimeException failure) {
+                    LOGGER.atWarning().withCause(failure).log("[ToolBelt] Could not make %s for %s", tool.getItemId(), slot);
+                }
+            }
+        }
+        BeltModels.prepare(uuid, models);
+    }
+
     /** Shows each slot's tool on the body, or nothing when the belt slot is hidden. */
     static void refreshModels(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
         UUID uuid = uuid(ref, store);
         if (uuid == null) return;
         State state = STATES.get(uuid);
         boolean visible = EquipmentManager.isVisible(ref, store, ExtraEquipment.BELT);
-        for (String slot : BeltSlots.ALL) {
+        ModelAttachment[] attachments = new ModelAttachment[BeltSlots.ALL.size()];
+        for (int i = 0; i < attachments.length; i++) {
+            String slot = BeltSlots.ALL.get(i);
             int index = state == null ? -1 : state.slots.indexOf(slot);
             ItemStack tool = index < 0 ? null : state.container.getItemStack((short) index);
-            ModelAttachment attachment = null;
             if (visible && !ItemStack.isEmpty(tool)) {
                 try {
-                    attachment = BeltModels.attachment(tool, slot, state.layout.get(slot));
+                    attachments[i] = BeltModels.attachment(tool, slot, state.layout.get(slot));
                 } catch (RuntimeException failure) {
                     LOGGER.atWarning().withCause(failure).log("[ToolBelt] Could not show %s on %s", tool.getItemId(), slot);
                 }
             }
+        }
+        // Any model made just now reaches the clients before the body that shows it.
+        BeltModels.flush();
+        for (int i = 0; i < attachments.length; i++) {
+            String slot = BeltSlots.ALL.get(i);
+            ModelAttachment attachment = attachments[i];
             if (attachment == null) PlayerModel.removeAttachment(uuid, KEY_PREFIX + slot);
             else PlayerModel.putAttachment(uuid, KEY_PREFIX + slot, attachment);
             BeltModels.use(uuid, slot, attachment == null ? null : attachment.getModel());

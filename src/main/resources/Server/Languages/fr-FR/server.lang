@@ -1,5 +1,6 @@
 truebackpack.items.Utility_Tool_Belt.name=Ceinture à outils
 truebackpack.items.Utility_Tool_Belt.description=Portez-la dans l'emplacement de ceinture et accrochez-y jusqu'à quatre outils ou armes depuis sa page de l'inventaire. Appuyez sur la touche de ceinture (X par défaut) pour échanger l'outil choisi avec l'objet en main ; maintenez-la pour en choisir un autre.
+truebackpack.input.toolBelt.name=Ceinture à outils
 truebackpack.belt.tooltip.tools=Outils : {0}/{1}
 truebackpack.belt.tooltip.empty=Vide
 truebackpack.belt.slot.lefthip=Hanche gauche

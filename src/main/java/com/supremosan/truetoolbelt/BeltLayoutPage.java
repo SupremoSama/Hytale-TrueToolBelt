@@ -121,14 +121,26 @@ final class BeltLayoutPage extends InteractiveCustomUIPage<BeltLayoutPage.Event>
         show(commands, ref, store);
     }
 
+    /**
+     * Every button locks the page until the server answers (the client shows "Loading..." meanwhile), so each event
+     * gets an update back, even one that changes nothing, unless the editor closes.
+     */
     @Override
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Event event) {
-        if (finished || event.action == null) return;
+        if (finished) return;
         if (ToolBelt.state(ref, store) == null) {
             // The belt came off: nothing left to edit.
             close();
             return;
         }
+        if (event.action != null) apply(ref, store, event);
+        if (finished) return;
+        UICommandBuilder commands = new UICommandBuilder();
+        show(commands, ref, store);
+        sendUpdate(commands, null, false);
+    }
+
+    private void apply(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store, @Nonnull Event event) {
         Map<String, Adjust> layout = new LinkedHashMap<>(ToolBelt.layout(ref, store));
         Adjust adjust = layout.getOrDefault(selected, Adjust.NONE);
         switch (event.action) {
@@ -156,19 +168,11 @@ final class BeltLayoutPage extends InteractiveCustomUIPage<BeltLayoutPage.Event>
             case "ViewLeft", "ViewRight" -> {
                 view += "ViewRight".equals(event.action) ? 1 : -1;
                 sendCamera();
-                return;
             }
-            case "Done" -> {
-                close();
-                return;
-            }
+            case "Done" -> close();
             default -> {
-                return;
             }
         }
-        UICommandBuilder commands = new UICommandBuilder();
-        show(commands, ref, store);
-        sendUpdate(commands, null, false);
     }
 
     /** Fills in the selected slot, its values and which buttons can be used. */
@@ -214,11 +218,16 @@ final class BeltLayoutPage extends InteractiveCustomUIPage<BeltLayoutPage.Event>
         playerRef.getPacketHandler().writeNoCache(new SetServerCamera(ClientCameraView.Custom, true, camera));
     }
 
-    /** Gives the player their own camera back, once. */
+    /** Gives the player their own camera back, once, and makes the belt key's models for the new layout. */
     private void finish() {
         if (finished) return;
         finished = true;
         playerRef.getPacketHandler().writeNoCache(new SetServerCamera(ClientCameraView.Custom, false, null));
+        Ref<EntityStore> ref = playerRef.getReference();
+        if (ref != null && ref.isValid()) {
+            ToolBelt.prepare(ref, ref.getStore());
+            BeltModels.flush();
+        }
     }
 
     @Override

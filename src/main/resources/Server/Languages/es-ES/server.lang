@@ -1,5 +1,6 @@
 truebackpack.items.Utility_Tool_Belt.name=Cinturón de herramientas
 truebackpack.items.Utility_Tool_Belt.description=Póntelo en la ranura de cinturón y cuelga hasta cuatro herramientas o armas desde su página del inventario. Pulsa la tecla del cinturón (X por defecto) para intercambiar la herramienta seleccionada con el objeto de tu mano; mantenla para elegir otra.
+truebackpack.input.toolBelt.name=Cinturón de herramientas
 truebackpack.belt.tooltip.tools=Herramientas: {0}/{1}
 truebackpack.belt.tooltip.empty=Vacío
 truebackpack.belt.slot.lefthip=Cadera izquierda
