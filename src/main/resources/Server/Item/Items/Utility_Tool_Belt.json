@@ -1,0 +1,47 @@
+{
+  "Model": "Items/Belts/Tool_Belt.blockymodel",
+  "Texture": "Items/Belts/Tool_Belt_Texture.png",
+  "Icon": "Icons/ItemsGenerated/Utility_Tool_Belt.png",
+  "IconProperties": {
+    "Scale": 0.75,
+    "Translation": [
+      1.5,
+      -6
+    ],
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ]
+  },
+  "ItemLevel": 5,
+  "MaxStack": 1,
+  "Quality": "Uncommon",
+  "Recipe": {
+    "TimeSeconds": 0,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Leather_Light",
+        "Quantity": 6
+      },
+      {
+        "ItemId": "Ingredient_Fibre",
+        "Quantity": 12
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ],
+        "RequiredTierLevel": 0
+      }
+    ]
+  },
+  "TranslationProperties": {
+    "Name": "server.truebackpack.items.Utility_Tool_Belt.name",
+    "Description": "server.truebackpack.items.Utility_Tool_Belt.description"
+  }
+}

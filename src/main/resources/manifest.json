@@ -1,0 +1,22 @@
+{
+  "Group": "${plugin_group}",
+  "Name": "${plugin_name}",
+  "Version": "${plugin_version}",
+  "Description": "${plugin_description}",
+  "Authors": [
+    {
+      "Name": "${plugin_author}"
+    }
+  ],
+  "Website": "${plugin_website}",
+  "ServerVersion": "${server_version}",
+  "Dependencies": {
+    "SupremoSama:CustomInventory": ">=0.1.0"
+  },
+  "OptionalDependencies": {
+    "Hytale:BuilderTools": "*"
+  },
+  "DisabledByDefault": false,
+  "IncludesAssetPack": true,
+  "Main": "${plugin_main_entrypoint}"
+}

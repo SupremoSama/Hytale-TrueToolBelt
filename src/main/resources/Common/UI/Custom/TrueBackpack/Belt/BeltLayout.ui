@@ -1,0 +1,144 @@
+$C = "../../Common.ui";
+
+// The tool belt layout editor (BeltLayoutPage): moves, turns and sizes the tools on each slot of the worn belt.
+// Docked to the right with no overlay, so the player sees their character beside it.
+
+@SlotStyle = $C.@SmallTertiaryTextButtonStyle;
+
+// The selected slot: the game's tertiary button with its gold "active" frame.
+@SelectedSlotStyle = TextButtonStyle(
+  Default: (Background: PatchStyle(TexturePath: "../../Common/Buttons/Tertiary_Active.png", Border: 12), LabelStyle: $C.@SmallSecondaryButtonLabelStyle),
+  Hovered: (Background: PatchStyle(TexturePath: "../../Common/Buttons/Tertiary_Active.png", Border: 12), LabelStyle: $C.@SmallSecondaryButtonLabelStyle),
+  Pressed: (Background: PatchStyle(TexturePath: "../../Common/Buttons/Tertiary_Active.png", Border: 12), LabelStyle: $C.@SmallSecondaryButtonLabelStyle),
+  Disabled: (Background: PatchStyle(TexturePath: "../../Common/Buttons/Tertiary_Active.png", Border: 12), LabelStyle: $C.@SmallSecondaryButtonLabelStyle)
+);
+
+@RowLabelStyle = LabelStyle(FontSize: 14, TextColor: #bdcbd3, VerticalAlignment: Center, ShrinkTextToFit: true);
+@ValueLabelStyle = LabelStyle(FontSize: 15, RenderBold: true, TextColor: #e6be65, HorizontalAlignment: Center, VerticalAlignment: Center);
+@SectionLabelStyle = LabelStyle(FontSize: 13, RenderBold: true, RenderUppercase: true, TextColor: #96a9be, VerticalAlignment: Center);
+
+$C.@DecoratedContainer #TBLayoutPanel {
+  Anchor: (Right: 60, Width: 400);
+
+  #Title {
+    $C.@Title { @Text = %server.truebackpack.belt.layout.title; }
+  }
+
+  #Content {
+    LayoutMode: Top;
+    Padding: (Full: 14);
+
+    Label { Anchor: (Height: 22, Bottom: 2); Text: %server.truebackpack.belt.layout.slots; Style: @SectionLabelStyle; }
+    Group #HipRow {
+      LayoutMode: Left;
+      Anchor: (Height: 32, Bottom: 6);
+        TextButton #SlotLeftHip { FlexWeight: 1; Anchor: (Height: 32, Left: 3, Right: 3); Text: %server.truebackpack.belt.slot.lefthip; Style: @SlotStyle; }
+        TextButton #SlotRightHip { FlexWeight: 1; Anchor: (Height: 32, Left: 3, Right: 3); Text: %server.truebackpack.belt.slot.righthip; Style: @SlotStyle; }
+    }
+    Group #ThighRow {
+      LayoutMode: Left;
+      Anchor: (Height: 32, Bottom: 6);
+        TextButton #SlotLeftThigh { FlexWeight: 1; Anchor: (Height: 32, Left: 3, Right: 3); Text: %server.truebackpack.belt.slot.leftthigh; Style: @SlotStyle; }
+        TextButton #SlotRightThigh { FlexWeight: 1; Anchor: (Height: 32, Left: 3, Right: 3); Text: %server.truebackpack.belt.slot.rightthigh; Style: @SlotStyle; }
+    }
+    Group #BackRow {
+      LayoutMode: Left;
+      Anchor: (Height: 32, Bottom: 6);
+        TextButton #SlotBack { FlexWeight: 1; Anchor: (Height: 32, Left: 3, Right: 3); Text: %server.truebackpack.belt.slot.back; Style: @SlotStyle; }
+    }
+
+    Label #EmptyHint {
+      Anchor: (Height: 20, Bottom: 2);
+      Text: %server.truebackpack.belt.layout.emptySlot;
+      Style: (FontSize: 12, TextColor: #d08a5c, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true);
+      Visible: false;
+    }
+
+    Group { Anchor: (Height: 6); }
+    Label { Anchor: (Height: 22, Bottom: 2); Text: %server.truebackpack.belt.layout.position; Style: @SectionLabelStyle; }
+    Group {
+      LayoutMode: Top;
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 34, Bottom: 3);
+        Label { FlexWeight: 1; Text: %server.truebackpack.belt.layout.height; Style: @RowLabelStyle; }
+        TextButton #HeightLess { Anchor: (Width: 44, Height: 32); Text: "-"; Style: $C.@SmallSecondaryTextButtonStyle; }
+        Label #HeightValue { Anchor: (Width: 78); Style: @ValueLabelStyle; }
+        TextButton #HeightMore { Anchor: (Width: 44, Height: 32); Text: "+"; Style: $C.@SmallSecondaryTextButtonStyle; }
+      }
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 34, Bottom: 3);
+        Label { FlexWeight: 1; Text: %server.truebackpack.belt.layout.forward; Style: @RowLabelStyle; }
+        TextButton #ForwardLess { Anchor: (Width: 44, Height: 32); Text: "-"; Style: $C.@SmallSecondaryTextButtonStyle; }
+        Label #ForwardValue { Anchor: (Width: 78); Style: @ValueLabelStyle; }
+        TextButton #ForwardMore { Anchor: (Width: 44, Height: 32); Text: "+"; Style: $C.@SmallSecondaryTextButtonStyle; }
+      }
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 34, Bottom: 3);
+        Label { FlexWeight: 1; Text: %server.truebackpack.belt.layout.outward; Style: @RowLabelStyle; }
+        TextButton #OutwardLess { Anchor: (Width: 44, Height: 32); Text: "-"; Style: $C.@SmallSecondaryTextButtonStyle; }
+        Label #OutwardValue { Anchor: (Width: 78); Style: @ValueLabelStyle; }
+        TextButton #OutwardMore { Anchor: (Width: 44, Height: 32); Text: "+"; Style: $C.@SmallSecondaryTextButtonStyle; }
+      }
+    }
+    Group { Anchor: (Height: 6); }
+    Label { Anchor: (Height: 22, Bottom: 2); Text: %server.truebackpack.belt.layout.rotation; Style: @SectionLabelStyle; }
+    Group {
+      LayoutMode: Top;
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 34, Bottom: 3);
+        Label { FlexWeight: 1; Text: %server.truebackpack.belt.layout.tilt; Style: @RowLabelStyle; }
+        TextButton #TiltLess { Anchor: (Width: 44, Height: 32); Text: "-"; Style: $C.@SmallSecondaryTextButtonStyle; }
+        Label #TiltValue { Anchor: (Width: 78); Style: @ValueLabelStyle; }
+        TextButton #TiltMore { Anchor: (Width: 44, Height: 32); Text: "+"; Style: $C.@SmallSecondaryTextButtonStyle; }
+      }
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 34, Bottom: 3);
+        Label { FlexWeight: 1; Text: %server.truebackpack.belt.layout.turn; Style: @RowLabelStyle; }
+        TextButton #TurnLess { Anchor: (Width: 44, Height: 32); Text: "-"; Style: $C.@SmallSecondaryTextButtonStyle; }
+        Label #TurnValue { Anchor: (Width: 78); Style: @ValueLabelStyle; }
+        TextButton #TurnMore { Anchor: (Width: 44, Height: 32); Text: "+"; Style: $C.@SmallSecondaryTextButtonStyle; }
+      }
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 34, Bottom: 3);
+        Label { FlexWeight: 1; Text: %server.truebackpack.belt.layout.roll; Style: @RowLabelStyle; }
+        TextButton #RollLess { Anchor: (Width: 44, Height: 32); Text: "-"; Style: $C.@SmallSecondaryTextButtonStyle; }
+        Label #RollValue { Anchor: (Width: 78); Style: @ValueLabelStyle; }
+        TextButton #RollMore { Anchor: (Width: 44, Height: 32); Text: "+"; Style: $C.@SmallSecondaryTextButtonStyle; }
+      }
+    }
+    Group { Anchor: (Height: 6); }
+    Group {
+      LayoutMode: Top;
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 34, Bottom: 3);
+        Label { FlexWeight: 1; Text: %server.truebackpack.belt.layout.size; Style: @RowLabelStyle; }
+        TextButton #SizeLess { Anchor: (Width: 44, Height: 32); Text: "-"; Style: $C.@SmallSecondaryTextButtonStyle; }
+        Label #SizeValue { Anchor: (Width: 78); Style: @ValueLabelStyle; }
+        TextButton #SizeMore { Anchor: (Width: 44, Height: 32); Text: "+"; Style: $C.@SmallSecondaryTextButtonStyle; }
+      }
+    }
+
+    Group { Anchor: (Height: 8); }
+    Group {
+      LayoutMode: Left;
+      Anchor: (Height: 32, Bottom: 6);
+      TextButton #Mirror { FlexWeight: 1; Anchor: (Height: 32, Right: 3); Text: %server.truebackpack.belt.layout.mirror; Style: $C.@SmallSecondaryTextButtonStyle; }
+      TextButton #ResetSlot { FlexWeight: 1; Anchor: (Height: 32, Left: 3); Text: %server.truebackpack.belt.layout.resetSlot; Style: $C.@SmallSecondaryTextButtonStyle; }
+    }
+    Group {
+      LayoutMode: Left;
+      Anchor: (Height: 32);
+      TextButton #ViewLeft { Anchor: (Width: 44, Height: 32); Text: "<"; Style: $C.@SmallSecondaryTextButtonStyle; }
+      Label { FlexWeight: 1; Text: %server.truebackpack.belt.layout.view; Style: (FontSize: 13, TextColor: #96a9be, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true); }
+      TextButton #ViewRight { Anchor: (Width: 44, Height: 32, Right: 10); Text: ">"; Style: $C.@SmallSecondaryTextButtonStyle; }
+      TextButton #Done { Anchor: (Width: 120, Height: 32); Text: %server.truebackpack.belt.layout.done; Style: $C.@SmallSecondaryTextButtonStyle; }
+    }
+  }
+}

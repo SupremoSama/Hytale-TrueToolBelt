@@ -1,0 +1,38 @@
+// The belt's slot, mirroring the vanilla utility (Z) slot on the other side of the hotbar.
+// Textures and grid style come from CustomInventory, which TrueBackpack depends on.
+$G = "../../Inventory/InventoryGridStyle.ui";
+
+Group #TBBeltHud {
+  Anchor: (Bottom: 36, Width: 702, Height: 78);
+
+  Group #TBBeltSlot {
+    Anchor: (Right: -102, Width: 78, Height: 78);
+
+    ItemGrid #TBBeltGrid {
+      SlotsPerRow: 1;
+      Style: $G.@UtilityGridStyle;
+      RenderItemQualityBackground: true;
+      AreItemsDraggable: false;
+      Background: #000000(0);
+      Padding: 2;
+    }
+
+    // Laid out like the vanilla Z label: a left-flowing row, so the chip is only as wide as its key. The key is the
+    // one bound to the belt action in the game's controls (Server/InputActions/TrueBackpack_ToolBelt.json), so the
+    // label follows any rebinding.
+    Group {
+      Anchor: (Width: 74, Height: 74);
+      LayoutMode: Left;
+
+      Group #TBBeltKey {
+        Background: "../../Inventory/Textures/HotKeyBackground.png";
+        LayoutMode: CenterMiddle;
+        Padding: (Horizontal: 5);
+        Anchor: (MinWidth: 18, Height: 18, Top: 4, Left: 4);
+        HitTestVisible: false;
+
+        HotkeyLabel { InputBindingKey: "TrueBackpack_ToolBelt"; HitTestVisible: false; }
+      }
+    }
+  }
+}
